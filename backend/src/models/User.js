@@ -9,6 +9,14 @@ const schema = new mongoose.Schema(
       minDropPercent: { type: Number, default: 2, min: 0, max: 90 },
       notify: { type: Boolean, default: true },
     },
+    location: {
+      lat: Number,
+      lng: Number,
+      pincode: { type: String, default: '' },
+      city: { type: String, default: '' },
+      label: { type: String, default: '' },
+      updatedAt: Date,
+    },
     fcmTokens: { type: [String], default: [] },
     webPush: {
       type: [

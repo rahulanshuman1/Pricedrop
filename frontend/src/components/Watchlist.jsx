@@ -22,6 +22,15 @@ function Sparkline({ history, color }) {
   );
 }
 
+const prettyUrl = (u) => {
+  try {
+    const x = new URL(u);
+    return `${x.hostname.replace('www.', '')}${x.pathname}`.slice(0, 60);
+  } catch {
+    return u;
+  }
+};
+
 const INTERVALS = [
   { v: 30, l: 'Every 30 min' },
   { v: 60, l: 'Every hour' },
@@ -152,16 +161,16 @@ export default function Watchlist({ toast }) {
                       <span className="chip" style={{ color: pl.color, borderColor: `${pl.color}66` }}>{pl.label}</span>
                       <span className="muted small">{p.active ? `checked ${timeAgo(p.lastCheckedAt)}` : 'paused'}</span>
                     </div>
-                    <h3 className="card-title">{p.title || p.url}</h3>
+                    <h3 className="card-title">{p.title || prettyUrl(p.url)}</h3>
                     <div className="row between">
                       <div>
-                        <span className="price-new">{inr(p.currentPrice)}</span>
+                        <span className={`price-new ${p.currentPrice ? '' : 'pending'}`}>{p.currentPrice ? inr(p.currentPrice) : 'Price pending'}</span>
                         {p.targetPrice && <span className="muted small"> · target {inr(p.targetPrice)}</span>}
                       </div>
                       <Sparkline history={p.history} color={pl.color} />
                     </div>
                     {p.lastError && <div className="error small">{p.lastError}</div>}
-                    <div className="row gap wrap">
+                    <div className="card-actions">
                       <a className="btn ghost sm" href={p.url} target="_blank" rel="noopener noreferrer">Open ↗</a>
                       <button className="btn ghost sm" onClick={() => checkNow(p)} disabled={checking === p.id}>
                         {checking === p.id ? 'Checking…' : 'Check now'}

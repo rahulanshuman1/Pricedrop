@@ -24,7 +24,7 @@ function scheduleNext(product, failed) {
 export async function checkProduct(product, user, fetcher = fetchProduct) {
   const now = new Date();
   try {
-    const data = await fetcher(product.url);
+    const data = await fetcher(product.url, user?.location);
     const prev = product.currentPrice;
 
     if (data.title) product.title = data.title;
@@ -95,11 +95,12 @@ export async function runCheckCycle({ batchSize = 150, concurrency = 4 } = {}) {
       (await User.find({ _id: { $in: [...new Set(due.map((p) => String(p.user)))] } })).map((u) => [String(u._id), u])
     );
 
-    // one network fetch per distinct URL per cycle
+    // one network fetch per distinct URL + delivery area per cycle
     const cache = new Map();
-    const cachedFetch = (url) => {
-      if (!cache.has(url)) cache.set(url, fetchProduct(url));
-      return cache.get(url);
+    const cachedFetch = (url, loc) => {
+      const key = `${url}|${loc?.lat?.toFixed?.(2)}|${loc?.lng?.toFixed?.(2)}`;
+      if (!cache.has(key)) cache.set(key, fetchProduct(url, loc));
+      return cache.get(key);
     };
 
     const queue = [...due];

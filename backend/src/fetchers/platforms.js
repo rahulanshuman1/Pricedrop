@@ -51,3 +51,35 @@ export function detectPlatform(input) {
   }
   return rule.key;
 }
+
+// A marketplace homepage / category page has no single price, so only accept item links.
+const PRODUCT_PATTERNS = {
+  amazon: /\/(dp|gp\/product|gp\/aw\/d|d)\/[A-Z0-9]{8,}/i,
+  flipkart: /\/p\/|[?&]pid=/i,
+  bigbasket: /\/pd\/\d+/i,
+  zepto: /\/pn\//i,
+  blinkit: /\/prn\//i,
+  instamart: /\/item\//i,
+  swiggy_food: /\/restaurants\//i,
+};
+const SHORT_HOSTS = ['amzn.in', 'amzn.to', 'a.co', 'fkrt.it', 'fkrt.cc', 'dl.flipkart.com'];
+
+export function validateProductUrl(input) {
+  const u = normalizeUrl(input);
+  const platform = u && detectPlatform(input);
+  if (!platform) {
+    return {
+      ok: false,
+      error: 'Paste a product link from Amazon, Flipkart, BigBasket, Zepto, Blinkit, Swiggy Instamart or Swiggy Food',
+    };
+  }
+  if (SHORT_HOSTS.includes(u.hostname.toLowerCase())) return { ok: true, platform, url: u };
+  if (!PRODUCT_PATTERNS[platform].test(u.pathname + u.search)) {
+    return {
+      ok: false,
+      platform,
+      error: 'That looks like a home or category page, not a single item. Open one product and copy its link (Share > Copy link).',
+    };
+  }
+  return { ok: true, platform, url: u };
+}

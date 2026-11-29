@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
 import { requireAuth } from '../middleware/auth.js';
-import { detectPlatform, normalizeUrl } from '../fetchers/platforms.js';
+import { validateProductUrl } from '../fetchers/platforms.js';
 import { checkProduct } from '../services/checker.js';
 import { config } from '../config.js';
 
@@ -62,13 +62,9 @@ router.get('/', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   try {
     const { url, targetPrice, checkIntervalMin } = req.body || {};
-    const parsed = normalizeUrl(url);
-    const platform = parsed && detectPlatform(url);
-    if (!platform) {
-      return res.status(400).json({
-        error: 'Paste a product link from Amazon, Flipkart, BigBasket, Zepto, Blinkit, Swiggy Instamart or Swiggy Food',
-      });
-    }
+    const check = validateProductUrl(url);
+    if (!check.ok) return res.status(400).json({ error: check.error });
+    const { platform, url: parsed } = check;
     const target = parseTarget(targetPrice);
     if (target === undefined) return res.status(400).json({ error: 'Target price must be a positive number' });
 

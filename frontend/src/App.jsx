@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { api, getToken } from './api';
 import { resumePush } from './push';
+import { detectLocation } from './location';
 import Background from './components/Background';
 import Auth from './components/Auth';
 import Drops from './components/Drops';
@@ -14,6 +15,8 @@ const NAV = [
   { key: 'settings', label: 'Settings', icon: '⚙️' },
 ];
 
+const ASKED_KEY = 'pricedrop.locationAsked';
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(Boolean(getToken()));
@@ -23,7 +26,7 @@ export default function App() {
 
   const toast = useCallback((m) => {
     setToastMsg(m);
-    setTimeout(() => setToastMsg((cur) => (cur === m ? '' : cur)), 3800);
+    setTimeout(() => setToastMsg((cur) => (cur === m ? '' : cur)), 4200);
   }, []);
 
   const onSummary = useCallback((s) => setUnseen(s?.unseen || 0), []);
@@ -49,6 +52,36 @@ export default function App() {
     if (user) resumePush(onForeground);
   }, [user?.id, onForeground]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Use the current location by default: ask once, right after sign-in.
+  useEffect(() => {
+    if (!user || user.location) return;
+    let asked = false;
+    try {
+      asked = localStorage.getItem(ASKED_KEY) === '1';
+    } catch {
+      /* ignore */
+    }
+    if (asked) return;
+    try {
+      localStorage.setItem(ASKED_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    (async () => {
+      try {
+        const loc = await detectLocation();
+        const { user: u } = await api.patch('/auth/location', loc);
+        setUser(u);
+        toast(`📍 Using your current location${loc.city ? `: ${loc.city}` : ''}`);
+      } catch (e) {
+        toast(`${e.message}. You can set your pincode in Settings.`);
+      }
+    })();
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loc = user?.location;
+  const locText = loc ? [loc.city, loc.pincode].filter(Boolean).join(' · ') || 'Location set' : 'Set location';
+
   return (
     <>
       <Background />
@@ -65,16 +98,22 @@ export default function App() {
               </div>
               <span className="brand sm">PriceDrop</span>
             </div>
-            <motion.button className="bell" onClick={() => setView('drops')} whileTap={{ scale: 0.9 }} aria-label="Unseen drops">
-              🔔
-              <AnimatePresence>
-                {unseen > 0 && (
-                  <motion.span className="bell-badge" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
-                    {unseen > 99 ? '99+' : unseen}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.button>
+            <div className="row gap center-y">
+              <motion.button className={`loc-chip ${loc ? '' : 'warn'}`} onClick={() => setView('settings')} whileTap={{ scale: 0.95 }} aria-label="Delivery location">
+                <span>📍</span>
+                <span className="loc-text">{locText}</span>
+              </motion.button>
+              <motion.button className="bell" onClick={() => setView('drops')} whileTap={{ scale: 0.9 }} aria-label="Unseen drops">
+                🔔
+                <AnimatePresence>
+                  {unseen > 0 && (
+                    <motion.span className="bell-badge" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                      {unseen > 99 ? '99+' : unseen}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            </div>
           </header>
 
           <main className="main">
