@@ -1,0 +1,10 @@
+{
+  "appId": "com.pricedrop.app",
+  "appName": "PriceDrop",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
