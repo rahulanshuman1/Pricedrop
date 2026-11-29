@@ -59,6 +59,39 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// Tracked items currently priced below their MRP, biggest discount first.
+router.get('/deals', async (req, res, next) => {
+  try {
+    const minDiscount = Math.max(0, Math.min(95, Number(req.query.minDiscount) || 0));
+    const base = { user: req.userId, currentPrice: { $ne: null } };
+    if (req.query.platform && req.query.platform !== 'all') base.platform = String(req.query.platform);
+
+    const [withMrp, noMrp] = await Promise.all([
+      Product.find({ ...base, mrp: { $ne: null }, $expr: { $lt: ['$currentPrice', '$mrp'] } }),
+      Product.countDocuments({ ...base, mrp: null }),
+    ]);
+
+    const items = withMrp
+      .map((p) => {
+        const prices = (p.history || []).map((h) => h.price);
+        const lowest = prices.length ? Math.min(...prices) : p.currentPrice;
+        return {
+          ...view(p),
+          discountPercent: Math.round(((p.mrp - p.currentPrice) / p.mrp) * 1000) / 10,
+          saving: Math.round((p.mrp - p.currentPrice) * 100) / 100,
+          lowestSeen: lowest,
+          atLowest: prices.length >= 2 && p.currentPrice <= lowest,
+        };
+      })
+      .filter((i) => i.discountPercent >= minDiscount && i.inStock !== false)
+      .sort((a, b) => b.discountPercent - a.discountPercent);
+
+    res.json({ items, noMrp });
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.post('/', async (req, res, next) => {
   try {
     const { url, targetPrice, checkIntervalMin } = req.body || {};

@@ -7,10 +7,12 @@ import Background from './components/Background';
 import Auth from './components/Auth';
 import Drops from './components/Drops';
 import Watchlist from './components/Watchlist';
+import Deals from './components/Deals';
 import Settings from './components/Settings';
 
 const NAV = [
   { key: 'drops', label: 'Drops', icon: '📉' },
+  { key: 'deals', label: 'Below MRP', icon: '🏷️' },
   { key: 'watch', label: 'Watchlist', icon: '🔗' },
   { key: 'settings', label: 'Settings', icon: '⚙️' },
 ];
@@ -126,6 +128,7 @@ export default function App() {
                 transition={{ duration: 0.22 }}
               >
                 {view === 'drops' && <Drops toast={toast} onSummary={onSummary} />}
+                {view === 'deals' && <Deals toast={toast} />}
                 {view === 'watch' && <Watchlist toast={toast} />}
                 {view === 'settings' && <Settings user={user} setUser={setUser} toast={toast} onForeground={onForeground} />}
               </motion.div>
