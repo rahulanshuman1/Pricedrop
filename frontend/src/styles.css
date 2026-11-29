@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.danger { color: var(--bad); }
 
 .input {
-  width: 100%; flex: 1 1 160px; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; color: var(--text);
+  width: 100%; flex: none; min-width: 0; height: 48px; padding: 0 14px; border-radius: 14px; color: var(--text);
   background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-brd); font: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input::placeholder { color: #7f7fa3; }
@@ -76,8 +76,8 @@ select.input option { color: #111; }
 /* ---------- boot / auth ---------- */
 .boot { position: relative; z-index: 1; height: 100%; display: grid; place-items: center; }
 .spinner { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.15); border-top-color: var(--primary-2); }
-.auth-wrap { position: relative; z-index: 1; min-height: 100%; display: grid; place-items: center; padding: calc(24px + var(--safe-top)) 18px 24px; }
-.auth-card { width: min(440px, 100%); padding: 30px 24px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.auth-wrap { position: relative; z-index: 1; min-height: 100%; display: grid; place-items: center; padding: calc(16px + var(--safe-top)) 18px 24px; overflow-x: clip; }
+.auth-card { width: 100%; padding: 26px 22px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
 .logo-mark { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto; display: grid; place-items: center; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 14px 40px -10px rgba(124, 58, 237, 0.8); }
 .brand { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(90deg, #fff, #c4b5fd 60%, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand.sm { font-size: 1.2rem; text-align: left; }
@@ -164,3 +164,15 @@ select.input option { color: #111; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.row .input { flex: 1 1 160px; }
+.center-text { text-align: center; margin: 0; font-size: 0.92rem; }
+
+/* ---------- login scene ---------- */
+.auth-group { position: relative; width: min(420px, 100%); padding-top: 128px; }
+.boy { position: absolute; left: 0; bottom: 0; width: 80px; height: 124px; z-index: 6; pointer-events: none; }
+.rope { position: absolute; bottom: 56px; height: 4px; border-radius: 4px; z-index: 5; background: repeating-linear-gradient(90deg, #d6a56b 0 6px, #a9763f 6px 9px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.bubble { position: absolute; left: 70px; top: -6px; z-index: 7; background: #fff; color: #111827; font-weight: 700; font-size: 0.8rem; padding: 6px 11px; border-radius: 14px 14px 14px 4px; white-space: nowrap; box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.6); }
+.dots { display: inline-flex; gap: 4px; align-items: center; height: 14px; }
+.dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #6d28d9; }
+.confetti { position: absolute; left: 40px; top: 14px; width: 8px; height: 12px; border-radius: 2px; z-index: 8; }
